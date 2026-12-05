@@ -222,6 +222,7 @@ public class GPFlagsConfig {
             this.flagManager.registerFlagDefinition(new FlagDef_AllowVillagerTrading(this.flagManager, plugin));
             this.flagManager.registerFlagDefinition(new FlagDef_AllowItemFrameContents(this.flagManager, plugin));
             this.flagManager.registerFlagDefinition(new FlagDef_AllowClaimManagersSetFlags(this.flagManager, plugin));
+            this.flagManager.registerFlagDefinition(new FlagDef_AllowClaimManagersManageSubclaims(this.flagManager, plugin));
             this.flagManager.registerFlagDefinition(new FlagDef_RestoreGrazedGrass(this.flagManager, plugin));
             this.flagManager.registerFlagDefinition(new FlagDef_ForceClaimChat(this.flagManager, plugin));
             this.flagManager.registerFlagDefinition(new FlagDef_ForceClaimChatPrefix(this.flagManager, plugin));
