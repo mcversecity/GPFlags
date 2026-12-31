@@ -13,7 +13,6 @@ import me.ryanhamshire.GPFlags.hooks.PlaceholderApiHook;
 import me.ryanhamshire.GPFlags.util.MessagingUtil;
 import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
-import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -99,12 +98,8 @@ public class FlagDef_ForceClaimChat extends PlayerMovementFlagDefinition {
 
         Location playerLoc = player.getLocation();
         int radius = getEffectiveLocalRadius(playerLoc, player);
-        event.getRecipients().clear();
-        for (Player recipient : plugin.getServer().getOnlinePlayers()) {
-            if (isInLocalRange(playerLoc, recipient, radius)) {
-                event.getRecipients().add(recipient);
-            }
-        }
+        // Only ever remove: soft mutes, ignore lists and word filters have already taken players out
+        event.getRecipients().removeIf(recipient -> !isInLocalRange(playerLoc, recipient, radius));
 
         plugin.getLogger().info(ChatColor.stripColor(String.format(format, player.getDisplayName(), message)));
     }
@@ -138,13 +133,8 @@ public class FlagDef_ForceClaimChat extends PlayerMovementFlagDefinition {
             return !isInLocalRange(playerLoc, (Player) audience, radius);
         });
 
-        long playerViewers = 0;
-        for (Audience audience : event.viewers()) {
-            if (audience instanceof Player) {
-                playerViewers++;
-            }
-        }
-        if (playerViewers <= 1) {
+        // Count who is nearby, not who got it, so the notice does not give away a soft mute or an ignore
+        if (!isAnyoneElseInRange(player, playerLoc, radius)) {
             MessagingUtil.sendMessage(player, plugin.getFlagsDataStore().getMessage(Messages.ForceClaimChatNoOneAround));
         }
 
@@ -184,6 +174,15 @@ public class FlagDef_ForceClaimChat extends PlayerMovementFlagDefinition {
         int radiusSquared = radius * radius;
         return recipient.getWorld().equals(senderLoc.getWorld())
                 && recipient.getLocation().distanceSquared(senderLoc) <= radiusSquared;
+    }
+
+    private boolean isAnyoneElseInRange(Player sender, Location senderLoc, int radius) {
+        for (Player other : plugin.getServer().getOnlinePlayers()) {
+            if (!other.equals(sender) && isInLocalRange(senderLoc, other, radius)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean isInLocalRange(Player sender, Player recipient) {
